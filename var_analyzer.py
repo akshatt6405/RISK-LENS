@@ -1,6 +1,6 @@
 import yfinance as yf
 import pandas as pd
-
+import matplotlib.pyplot as plt
 
 def fetch_data(tickers, start, end):
     data = yf.download(tickers, start=start, end=end)['Close']
@@ -23,6 +23,17 @@ def interest_rate_shock(bond_price,duration,rate_change):
     price_change_pct = -duration * rate_change
     new_price = bond_price * (1 + price_change_pct)
     return price_change_pct, new_price
+
+def plot_var(portfolio_returns, var_value):
+    plt.figure(figsize=(10, 6))
+    plt.hist(portfolio_returns, bins=50, color='steelblue', edgecolor='black')
+    plt.axvline(-var_value, color='red', linestyle='--', linewidth=2, label=f'95% VaR: {var_value*100:.2f}%')
+    plt.title('Portfolio Daily Returns Distribution with VaR')
+    plt.xlabel('Daily Return')
+    plt.ylabel('Frequency')
+    plt.legend()
+    plt.savefig('outputs/var_histogram.png')
+    plt.show()
 
 if __name__ == "__main__":
     tickers = ['AAPL', 'MSFT', 'TLT']
@@ -52,3 +63,5 @@ if __name__ == "__main__":
     print(f"Current Price: {current_tlt_price:.2f}")
     print(f"Simulated +100bps rate increase impact: {pct_change*100:.2f}%")
     print(f"New Estimated Price: {new_price:.2f}")
+    plot_var(port_returns, var_95)
+    
